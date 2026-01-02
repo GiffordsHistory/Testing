@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timeleap: Massachusetts Ratification</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {
+    background: #f4f2ea;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #1b1b1b;
+    margin: 0;
+    padding: 0;
+  }
+  #story-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1.5rem 2rem 3rem;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  h1, h2, h3 {
+    font-weight: 600;
+  }
+  .choice {
+    margin: 0.5rem 0;
+  }
+  .choice button {
+    background: #004b7f;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .choice button:hover {
+    background: #00395f;
+  }
+  .meta {
+    font-size: 0.85rem;
+    color: #555;
+    margin-top: 1rem;
+    border-top: 1px solid #ddd;
+    padding-top: 0.5rem;
+  }
+  p {
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div id="story-container">
+  <h1>Timeleap: Massachusetts Ratification</h1>
+  <div id="story"></div>
+</div>
+
+<script>
+// Simple Twine-like engine
+const state = {
+  federalistScore: 0,
+  antiScore: 0,
+  influence: 1,
+  visited: new Set(),
+  lastFinalVoteFor: false,
+  lastFinalVoteAgainst: false
+};
+
+const passages = {
+  "Timeleap": {
+    text: `
+<p>You come back to yourself mid-sentence.</p>
+<p>"—and I, for one, have not yet decided," you hear your own voice say.</p>
+<p>The room comes into focus: wooden benches, candles guttering in iron sconces, the sharp smell of ink and wool. Around you, men in plain coats and powdered hair murmur and shuffle papers. Above them hangs a banner:</p>
+<p><em>Massachusetts Ratifying Convention, 1788.</em></p>
+<p>Your heart jumps. Another leap.</p>
+<p>You glance down. Ink-stained fingers. A neat but worn coat. On the table is a name card:</p>
+<p><strong>Mr. Nathaniel Ward, Salem.</strong> A respected merchant, trusted in his town. Influential enough to matter. Not famous enough to be safe.</p>
+<p>On the front table you spot familiar historic names from your classes:</p>
+<ul>
+<li><strong>John Hancock</strong>, presiding, wearing his usual flair.</li>
+<li><strong>Samuel Adams</strong>, brow furrowed, listening hard.</li>
+<li><strong>Theophilus Parsons</strong> and <strong>Fisher Ames</strong>, Federalist lawyers with sharp eyes.</li>
+</ul>
+<p>You feel the pull of your time-travel condition: you’re stuck until this body makes a decisive choice that shapes history.</p>
+<p>A delegate beside you whispers, "Mr. Ward, the hall is watching. Are you leaning toward the Constitution or against it?"</p>
+<p>You realize your last words—"not yet decided"—were honest. <strong>Nathaniel Ward is neutral.</strong> For now.</p>
+<p>Before you speak again, you’ll need to understand both sides.</p>
+<p><em>You take a slow breath. Time to gather information.</em></p>
+`,
+    choices: [
+      { text: "Look for Federalist arguments", go: "Federalist Lobby", effects: () => {} },
+      { text: "Look for Anti-Federalist arguments", go: "Anti-Federalist Lounge", effects: () => {} },
+      { text: "Observe Hancock and Adams first", go: "Gallery Watch", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore = 0;
+      state.antiScore = 0;
+      state.influence = 1;
+      state.visited.clear();
+      state.lastFinalVoteFor = false;
+      state.lastFinalVoteAgainst = false;
+    }
+  },
+
+  "Federalist Lobby": {
+    text: `
+<p>You slip out during a break and drift toward a knot of well-dressed men near the windows. You recognize <strong>Theophilus Parsons</strong> and <strong>Fisher Ames</strong>, both strong Federalists.</p>
+<p>Parsons notices you. "Mr. Ward of Salem, yes? A merchant of some standing. Your voice will matter." He gestures you closer.</p>
+<p>"Consider," Parsons says, "under the Articles of Confederation, Congress cannot tax directly. Our national debt from the Revolution festers. States bicker over trade. Shays' Rebellion nearly tore this state apart. We need a stronger national frame."</p>
+<p>Fisher Ames leans in. "A republic without strength is a joke, sir. The Constitution gives us:</p>
+<ul>
+<li>A Congress that can raise revenue fairly.</li>
+<li>A national government that can regulate interstate trade.</li>
+<li>A single executive to act when danger comes."</li>
+</ul>
+<p>You think about it. Stronger central government could stabilize the economy and protect merchants like Nathaniel.</p>
+<p>Parsons studies you. "You’ve kept neutral. Salem listens to you. With ratification, Massachusetts helps lead the union. Without it, we encourage disunion and possibly war between the states."</p>
+<p>Their arguments land. But you also know a strong central government can become dangerous.</p>
+`,
+    choices: [
+      { text: "Ask about checks on power", go: "Federalist Checks", effects: () => {} },
+      { text: "Go hear the Anti-Federalists now", go: "Anti-Federalist Lounge", effects: () => {} },
+      { text: "Watch Hancock and Adams maneuver", go: "Gallery Watch", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore += 2;
+      state.influence += 1;
+    }
+  },
+
+  "Anti-Federalist Lounge": {
+    text: `
+<p>You find a quieter corner near the back, where delegates in plainer coats are talking in low, tense voices. On a table lies a broadside warning that the Constitution creates "a distant, consolidated power."</p>
+<p>An older farmer-turned-delegate, <strong>Amos Singletary</strong>, waves you over. "Ward of Salem, isn't it? These gentlemen say this new frame is for the rich and learned. Not for the man who tills the soil or works the dock."</p>
+<p>He jabs at the broadside. "A strong Congress far away in New York, or wherever they put it, will tax us and favor merchants and lawyers. There is no bill of rights written in. No clear protections for freedom of speech, of religion, of the press. No guard against a standing army in peacetime."</p>
+<p>Another delegate adds, "Under this Constitution, the federal courts may overrule our own. Local juries set aside. Is that liberty?"</p>
+<p>You remember your own time: fights over privacy, surveillance, distant decision-makers. The fear feels familiar.</p>
+`,
+    choices: [
+      { text: "Ask more about missing rights", go: "Rights Concerns", effects: () => {} },
+      { text: "Go listen to the Federalists", go: "Federalist Lobby", effects: () => {} },
+      { text: "Check what Hancock and Adams are doing", go: "Gallery Watch", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 2;
+    }
+  },
+
+  "Gallery Watch": {
+    text: `
+<p>You slip into the gallery, above the main floor. From here you can see the whole convention.</p>
+<p><strong>John Hancock</strong> sits at the front, looking thoughtful, almost uneasy. He has power in this room, but he has hesitated to take a bold stand. <strong>Samuel Adams</strong> sits among the Anti-Federalists, listening hard, his reputation as a revolutionary weighing on every word.</p>
+<p>The debate below is intense.</p>
+<p>A Federalist delegate argues, "Without union under this Constitution, the states may split apart. Foreign powers will play us against each other. We won the war. We might lose the peace."</p>
+<p>An Anti-Federalist replies, "We fought a king to escape arbitrary power. Now you would give Congress and a President the power to tax, to raise armies, to override state laws—without any declared rights of the people."</p>
+<p>You watch Hancock whisper with Adams. You can't hear the words, but you know, from your history classes, that Massachusetts will eventually ratify the Constitution by a narrow vote—after a crucial compromise: <strong>ratification, plus recommended amendments that become the Bill of Rights.</strong></p>
+<p>The question is how you, as Nathaniel Ward, will lean—and how much you will sway others.</p>
+`,
+    choices: [
+      { text: "Speak privately with Hancock", go: "Hancock Conversation", effects: () => {} },
+      { text: "Speak privately with Adams", go: "Adams Conversation", effects: () => {} },
+      { text: "Return to Federalist discussions", go: "Federalist Lobby", effects: () => {} },
+      { text: "Return to Anti-Federalist discussions", go: "Anti-Federalist Lounge", effects: () => {} }
+    ],
+    onEnter: () => {}
+  },
+
+  "Federalist Checks": {
+    text: `
+<p>"Parsons," you say, "I understand the need for strength. But what stops this government from becoming another king in all but name?"</p>
+<p>Parsons nods. "A fair concern. The Constitution is built on checks and balances. No branch rules alone. Congress makes laws, but the President can veto. The President commands the army, but only Congress can declare war or pay for it. Judges interpret, but they can be impeached."</p>
+<p>Ames adds, "The states remain powerful. They keep many rights, and their legislatures choose Senators. This is not a monarchy. It is a compound republic."</p>
+<p>"And individual rights?" you press.</p>
+<p>Parsons hesitates. "Many of us believe a bill of rights is unnecessary, even dangerous—why list some rights and risk others being ignored? But…" He glances toward Hancock at the front. "Some here are working on a middle path: ratify the Constitution now, and at the same time propose amendments to be added immediately. Including a declaration of rights."</p>
+<p>The idea of a compromise hangs between you.</p>
+`,
+    choices: [
+      { text: "Ask more about this compromise", go: "Compromise Idea", effects: () => {} },
+      { text: "Return to hear Anti-Federalist fears", go: "Anti-Federalist Lounge", effects: () => {} },
+      { text: "Go to the gallery to watch Hancock and Adams", go: "Gallery Watch", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore += 1;
+    }
+  },
+
+  "Rights Concerns": {
+    text: `
+<p>You sit with Singletary and a few others as they go down a list of worries.</p>
+<p>"There is no explicit protection," one says, counting on his fingers, "for freedom of speech or the press. None which says the people may keep and bear arms. None that bars the quartering of soldiers in our homes, or guards us from general warrants that let officers search anyone, anywhere."</p>
+<p>"Our own state constitution has a declaration of rights," another reminds you. "If Massachusetts can do this, why can't the new federal frame?"</p>
+<p>Singletary leans closer. "They say, 'trust us, we won’t abuse power.' I say, 'write it down.' If we ratify without such promises locked in, what leverage have we after?"</p>
+<p>You feel the weight of it. In your own century, people still argue about rights—what they mean, how far they reach.</p>
+`,
+    choices: [
+      { text: "Ask if any compromise is possible", go: "Anti-Federalist Compromise Talk", effects: () => {} },
+      { text: "Go listen to Federalist ideas for balancing power", go: "Federalist Checks", effects: () => {} },
+      { text: "Watch Hancock and Adams in the hall", go: "Gallery Watch", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 1;
+    }
+  },
+
+  "Hancock Conversation": {
+    text: `
+<p>You approach the front table during a break. John Hancock looks up, his famous signature hand resting on a stack of letters.</p>
+<p>"Mr. Ward, Salem merchant," he says. "You have been listening more than speaking. That is often a sign of a serious mind. How do you lean?"</p>
+<p>"Honestly, sir," you reply, "I see both dangers. A weak union invites chaos. A strong union without clearly written rights invites tyranny."</p>
+<p>Hancock smiles faintly. "You sound like a man pulled in two. You are not alone." He glances over at <strong>Samuel Adams</strong>, who is speaking with several Anti-Federalists.</p>
+<p>"Some of us," Hancock continues quietly, "are considering a course that may hold the center. Ratify the Constitution, but at the same time recommend amendments—a bill of rights and other clarifications—to be taken up at once."</p>
+<p>He watches your reaction. "If men like you, trusted in your towns, support such a compromise, it could steady this convention. Massachusetts would ratify—narrowly, perhaps—but we would also speak loudly for liberty."</p>
+`,
+    choices: [
+      { text: "Ask what Adams thinks of this", go: "Ask About Adams", effects: () => {} },
+      { text: "Express strong support for the compromise", go: "Back the Compromise", effects: () => {} },
+      { text: "Admit you’re still uncertain and want to hear Anti-Federalists again", go: "Anti-Federalist Lounge", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore += 1;
+    }
+  },
+
+  "Adams Conversation": {
+    text: `
+<p>You find a moment when <strong>Samuel Adams</strong> is not surrounded. Up close, he looks tired but alert, the fire of the Revolution banked, not gone.</p>
+<p>"Mr. Adams," you begin, "I fought no battles, but I respect those who did. Many here say we must bind the states into a stronger union. Others fear the loss of our liberties. Where do you stand?"</p>
+<p>He studies you. "I have been wary," he admits. "I do not lightly grant power to any distant government. We have seen what comes of that." His voice softens. "Yet, I have also seen the weakness of our confederation. We cannot pay debts, settle disputes, or stand firm before foreign nations."</p>
+<p>"So you are torn," you say.</p>
+<p>Adams nods. "If this Constitution is to stand, it must be alongside a clear declaration of rights. I am listening closely to those proposing ratification <strong>with</strong> such amendments recommended. I will not support blind trust. But I will not ignore the dangers of disunion either."</p>
+`,
+    choices: [
+      { text: "Ask Adams what rights must be protected", go: "Adams on Rights", effects: () => {} },
+      { text: "Go speak with Hancock about compromise", go: "Hancock Conversation", effects: () => {} },
+      { text: "Return to the wider debates", go: "Gallery Watch", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 1;
+    }
+  },
+
+  "Compromise Idea": {
+    text: `
+<p>"Explain this compromise more clearly," you say to Parsons.</p>
+<p>"In short," Parsons replies, "we vote to ratify the Constitution now. But as a condition of our support, we publish a list of recommended amendments: protections for speech, religion, the press; for the right to bear arms; for due process in trials; for limits on searches and seizures. We urge the new Congress to take them up immediately."</p>
+<p>"Other states may follow our example," Ames adds. "Virginia, New York—they are watching us. Massachusetts can both save the union and sharpen its respect for liberty."</p>
+<p>You imagine a future where these amendments are known as the <strong>Bill of Rights</strong>. You also imagine a future where they were never written.</p>
+`,
+    choices: [
+      { text: "Seriously consider supporting this path", go: "Weigh the Compromise", effects: () => {} },
+      { text: "Return to Anti-Federalists to see if they trust it", go: "Anti-Federalist Compromise Talk", effects: () => {} },
+      { text: "Go speak to Hancock, who could announce this strategy", go: "Hancock Conversation", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore += 1;
+      state.influence += 1;
+    }
+  },
+
+  "Anti-Federalist Compromise Talk": {
+    text: `
+<p>You bring up the idea of ratifying with recommended amendments to the Anti-Federalists.</p>
+<p>"They say they will add a bill of rights later," one man snorts. "Fine promises—after they have the power."</p>
+<p>Singletary strokes his beard. "Still, if enough states tie their ratification to such demands, the new Congress would be under great pressure to respond. Perhaps this is the only way to avoid both chaos and unchecked power."</p>
+<p>Another delegate shakes his head. "Or perhaps it is a trap. Once we ratify, they will forget us."</p>
+<p>They look at you. "Ward, you are trusted in Salem. If you speak strongly for or against any compromise, some will follow."</p>
+`,
+    choices: [
+      { text: "Argue that compromise is the best realistic path", go: "Anti Back Compromise", effects: () => {} },
+      { text: "Argue that ratification must be delayed or rejected", go: "Against Compromise", effects: () => {} },
+      { text: "Withhold your opinion and keep listening", go: "Final Vote Prep", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 1;
+    }
+  },
+
+  "Ask About Adams": {
+    text: `
+<p>"What of Mr. Adams?" you ask Hancock. "Many trust his judgment on liberty."</p>
+<p>Hancock nods. "He is not quick to trust any strong frame of government. But he knows our state is strained. Shays' Rebellion shook even him. He is listening. If he is convinced that a clear bill of rights will follow, he may support ratification—or at least soften his opposition."</p>
+<p>Hancock leans in. "If we, together, lay out specific amendments—rights of conscience, speech, press, arms, protections in criminal cases—we can show men like Adams that we are not selling our birthright."</p>
+<p>"And if the convention rejects this path?" you ask.</p>
+<p>Hancock's eyes darken. "Then we risk a fractured vote. If Massachusetts rejects the Constitution while other states ratify, we may find ourselves outside the new union, or dragged in later with less influence."</p>
+`,
+    choices: [
+      { text: "Commit to support the compromise path", go: "Back the Compromise", effects: () => {} },
+      { text: "Say you still lean against ratification", go: "Against Compromise", effects: () => {} },
+      { text: "Ask Adams directly what he needs to see", go: "Adams on Rights", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore += 1;
+    }
+  },
+
+  "Back the Compromise": {
+    text: `
+<p>"Then I will speak for this compromise," you tell Hancock. "Ratify—but only with clear, public demands for amendments."</p>
+<p>Hancock smiles. "Spoken like a man who understands both prudence and principle. I may call on you to address the hall, Mr. Ward." He straightens his coat. "Massachusetts can yet lead with wisdom."</p>
+<p>Word spreads quickly that Nathaniel Ward of Salem supports ratification <strong>with</strong> amendments. A few delegates from your region come to you privately: "If you think this is safe, perhaps we can stomach it."</p>
+<p>Your influence grows.</p>
+`,
+    choices: [
+      { text: "Prepare a short speech for the full convention", go: "Convention Speech", effects: () => {} },
+      { text: "Also go back to Anti-Federalists to reassure them", go: "Reassure Anti-Federalists", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore += 2;
+      state.influence += 2;
+    }
+  },
+
+  "Against Compromise": {
+    text: `
+<p>"I fear," you say slowly, "that once we ratify, we will have traded our leverage away. Better to fix a frame before we climb inside it."</p>
+<p>Whether you speak to Hancock or to the Anti-Federalists, the effect is similar. A few delegates nod fiercely. Others look uneasy.</p>
+<p>"So you would have us reject the Constitution?" someone asks.</p>
+<p>"At least delay," you reply. "Demand a proper bill of rights written in before we bind ourselves."</p>
+<p>This stance wins you trust among the more skeptical, but some Federalists begin to keep their distance. Your influence becomes sharper, narrower.</p>
+`,
+    choices: [
+      { text: "Argue passionately in the convention against immediate ratification", go: "Convention Speech Against", effects: () => {} },
+      { text: "Keep working the edges, talking quietly with unsure delegates", go: "Quiet Persuasion", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 2;
+      state.influence += 1;
+    }
+  },
+
+  "Adams on Rights": {
+    text: `
+<p>"If you were to support this frame at all," you ask Adams, "what rights must any amendments protect?"</p>
+<p>He answers without hesitation. "Freedom of conscience, of worship. Freedom of speech and the press. The right of the people to be secure in their homes and papers against unreasonable searches. The right to bear arms, so that a free people are not easily cowed. Fair trials by juries drawn from the neighborhood. Clear limits on cruel punishments."</p>
+<p>He meets your eyes. "If such rights are firmly secured, I might accept a stronger union as the price of safety and order. But if they are left to the goodwill of future rulers, I cannot."</p>
+<p>You think of the first ten amendments you grew up calling the <strong>Bill of Rights</strong>—not yet written in this moment.</p>
+`,
+    choices: [
+      { text: "Use his list to help shape the compromise language", go: "Weigh the Compromise", effects: () => {} },
+      { text: "Let his doubts push you toward rejecting ratification", go: "Convention Speech Against", effects: () => {} },
+      { text: "Return to observe the whole hall", go: "Gallery Watch", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 1;
+    }
+  },
+
+  "Weigh the Compromise": {
+    text: `
+<p>You spend hours drafting and redrafting language with other delegates.</p>
+<p>The proposed path is simple in form, complex in effect:</p>
+<ol>
+<li><strong>Massachusetts ratifies the Constitution.</strong></li>
+<li>At the same time, the convention publishes a detailed list of recommended amendments—essentially a future bill of rights and other clarifications.</li>
+<li>These recommendations are sent to the new Congress and to the other states, urging them to adopt similar protections.</li>
+</ol>
+<p>This path accepts the risk of trusting future lawmakers—but tries to bind that trust with public expectation and political pressure.</p>
+<p>In your own century, you know: Massachusetts does, in fact, ratify by a narrow vote, 187 to 168, with recommended amendments. The Bill of Rights follows a few years later.</p>
+<p>But here and now, your voice can still nudge the margin.</p>
+`,
+    choices: [
+      { text: "Deliver a pro-compromise speech", go: "Convention Speech", effects: () => {} },
+      { text: "At the last moment, decide to oppose ratification anyway", go: "Convention Speech Against", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.federalistScore += 1;
+      state.influence += 1;
+    }
+  },
+
+  "Reassure Anti-Federalists": {
+    text: `
+<p>You return to the Anti-Federalist corner and explain the compromise.</p>
+<p>"I will only support ratification," you say, "alongside a clear list of amendments that this convention demands—a declaration of rights like our own state constitution. And I will say so publicly."</p>
+<p>Some still shake their heads, but others look thoughtful.</p>
+<p>"If Adams and Hancock both accept such a path," Singletary muses, "and if men like you make sure the rights are specific, perhaps we can live with it. The people want both bread and liberty, after all."</p>
+<p>Your willingness to listen across lines earns you quiet respect.</p>
+`,
+    choices: [
+      { text: "Take your message now to the full convention", go: "Convention Speech", effects: () => {} },
+      { text: "Keep listening in the gallery until the final vote", go: "Final Vote Prep", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 1;
+      state.influence += 1;
+    }
+  },
+
+  "Quiet Persuasion": {
+    text: `
+<p>You decide not to make a dramatic speech. Instead, you spend the next day talking quietly with delegates from smaller towns—men who, like Nathaniel Ward, juggle ideals with unpaid bills.</p>
+<p>You stress the dangers of distant power and of vague promises.</p>
+<p>"Let them write the rights first," you say. "Then we will know what we bind ourselves to."</p>
+<p>You win over a handful of doubtful men. A few Federalists grow frustrated with you, but you sense your side of the argument strengthening.</p>
+`,
+    choices: [
+      { text: "When the final vote comes, stand and declare your position", go: "Final Vote Against", effects: () => {} },
+      { text: "At the last moment, consider whether compromise might still be wiser", go: "Final Vote Crossroads", effects: () => {} }
+    ],
+    onEnter: () => {
+      state.antiScore += 1;
+      state.influence += 1;
+    }
+  },
+
+  "Convention Speech": {
+    text: `
+<p>The hall is packed. Word has spread that Hancock will support ratification with recommended amendments. He calls on you as a respected delegate from Salem.</p>
+<p>You stand, feeling the weight of both history and your own strange condition.</p>
+<p>"Gentlemen," you begin, "we live between two dangers. On one side, the weakness of our present confederation—unable to pay our debts, to secure our trade, to quiet uprisings like that in the west of this very state. On the other, the danger of a powerful distant government that might forget the liberties for which we bled."</p>
+<p>The hall is silent.</p>
+<p>"The Constitution before us offers strength: a Congress that can tax fairly, a government that can speak with one voice abroad, a system of checks and balances. But it does not yet name the rights of the people. We must do both. Let Massachusetts ratify, and at the same time let us demand a declaration of rights—freedom of conscience, of speech, of the press, protections in trial, and more—to be added without delay."</p>
+<p>Murmurs ripple through the chamber. Some nod. Some still scowl. But many are listening.</p>
+`,
+    choices: [
+      { text: "Move to the final vote, supporting ratification with amendments", go: "Final Vote For", effects: () => { state.lastFinalVoteFor = true; } }
+    ],
+    onEnter: () => {
+      state.federalistScore += 2;
+      state.influence += 2;
+    }
+  },
+
+  "Convention Speech Against": {
+    text: `
+<p>The hall is tense as you rise.</p>
+<p>"Gentlemen," you say, "we are asked to enter a house whose frame is strong—but whose doors and windows have no locks. We are told, 'trust us, we will not abuse this power.' Yet there is no bill of rights. No firm guard on speech, on religion, on our homes and papers, on the right to bear arms or to be tried fairly by a jury of neighbors."</p>
+<p>A few men clap their approval.</p>
+<p>"I do not deny," you continue, "that our present confederation is weak. But the cure they offer may be worse than the disease. Let us insist that the frame be corrected first. Let a declaration of rights be written <strong>into</strong> the Constitution before we give it our consent. We owe that to the people we represent."</p>
+<p>Some delegates nod vigorously. Others shake their heads, worried about the risk of delay.</p>
+`,
+    choices: [
+      { text: "Move to the final vote, opposing immediate ratification", go: "Final Vote Against", effects: () => { state.lastFinalVoteAgainst = true; } }
+    ],
+    onEnter: () => {
+      state.antiScore += 2;
+      state.influence += 2;
+    }
+  },
+
+  "Anti Back Compromise": {
+    text: `
+<p>"If we refuse any ratification," you say, "we risk being left outside a new union—or dragged in later with less say. If we ratify <strong>and</strong> demand a bill of rights, we keep a seat at the table and push for protections."</p>
+<p>Some Anti-Federalists argue back, but others nod slowly.</p>
+<p>"Perhaps," Singletary says, "this is the only narrow bridge between chaos and tyranny."</p>
+`,
+    choices: [
+      { text: "Take this argument into the broader convention", go: "Convention Speech", effects: () => {} },
+      { text: "Hold it until the final vote and then support ratification", go: "Final Vote For", effects: () => { state.lastFinalVoteFor = true; } }
+    ],
+    onEnter: () => {
+      state.federalistScore += 1;
+      state.antiScore += 1;
+      state.influence += 1;
+    }
+  },
+
+  "Final Vote Prep": {
+    text: `
+<p>Days pass in argument and negotiation. You speak when called upon, and listen when you can.</p>
+<p>You hear that other states are watching Massachusetts closely. If this state, so central to the Revolution, rejects the Constitution, momentum for ratification elsewhere could falter.</p>
+<p>At the same time, you know that if too many men swallow their concerns now, a powerful national government may form without a clear list of rights.</p>
+<p>The clerk calls for the final roll.</p>
+<p>As Nathaniel Ward, you must decide.</p>
+`,
+    choices: [
+      // We'll branch here based on scores when rendering
+    ],
+    onEnter: () => {}
+  },
+
+  "Final Vote For": {
+    text: `
+<p>When your name is called, you rise.</p>
+<p>"Nathaniel Ward of Salem," the clerk says.</p>
+<p>"Aye," you answer. "For ratification—alongside the recommended amendments."</p>
+<p>Your voice carries farther than you expect. A few men who had whispered with you earlier exchange glances, then also vote "Aye."</p>
+<p>By the end, the tally is close, but the Constitution passes—narrowly.</p>
+<p>In real history, Massachusetts ratified the Constitution 187 to 168, with a set of recommended amendments that helped pave the way for the federal <strong>Bill of Rights</strong>. Your choice keeps this path intact, or perhaps strengthens its margin by a small, invisible handful of votes.</p>
+`,
+    choices: [
+      { text: "See how your choices shaped the arguments", go: "Epilogue", effects: () => { state.lastFinalVoteFor = true; } }
+    ],
+    onEnter: () => {}
+  },
+
+  "Final Vote Against": {
+    text: `
+<p>When your name is called, you stand.</p>
+<p>"Nathaniel Ward of Salem," the clerk says.</p>
+<p>"Nay," you answer. "Against ratification—until a bill of rights is written into the frame itself."</p>
+<p>A few delegates you’ve spoken with follow your lead. The final tally in this timeline is closer than in the one you remember.</p>
+<p>In actual history, Massachusetts voted 187 to 168 <strong>for</strong> ratification with recommendations for amendments. In this version, your "Nay" vote may push the margin toward defeat—or may lose by a hair while sending a louder warning.</p>
+<p>Either way, the debate over rights burns hotter in its wake.</p>
+`,
+    choices: [
+      { text: "See how your choices shaped the arguments", go: "Epilogue", effects: () => { state.lastFinalVoteAgainst = true; } }
+    ],
+    onEnter: () => {}
+  },
+
+  "Final Vote Crossroads": {
+    text: `
+<p>As the clerk nears your name, your mind spins.</p>
+<p>You have argued against immediate ratification. Yet the dangers of a weak union and of Massachusetts standing apart still gnaw at you.</p>
+<p>The clerk calls, "Nathaniel Ward of Salem."</p>
+<p>This is your moment.</p>
+`,
+    choices: [
+      { text: "Vote for ratification with recommended amendments", go: "Final Vote For", effects: () => { state.lastFinalVoteFor = true; } },
+      { text: "Vote against ratification until rights are written in", go: "Final Vote Against", effects: () => { state.lastFinalVoteAgainst = true; } }
+    ],
+    onEnter: () => {}
+  },
+
+  "Epilogue": {
+    text: "", // built dynamically
+    choices: [
+      { text: "Play again from the beginning", go: "Timeleap", effects: () => {} }
+    ],
+    onEnter: () => {}
+  }
+};
+
+function renderPassage(name) {
+  const container = document.getElementById("story");
+  const passage = passages[name];
+  if (!passage) {
+    container.innerHTML = "<p><em>Error: passage not found.</em></p>";
+    return;
+  }
+
+  state.visited.add(name);
+
+  if (passage.onEnter) passage.onEnter();
+
+  if (name === "Final Vote Prep") {
+    passage.choices = [];
+    if (state.federalistScore >= state.antiScore) {
+      passage.choices.push(
+        { text: "Vote to ratify, supporting the compromise", go: "Final Vote For", effects: () => { state.lastFinalVoteFor = true; } },
+        { text: "Defy your leaning and vote against ratification", go: "Final Vote Against", effects: () => { state.lastFinalVoteAgainst = true; } }
+      );
+    } else {
+      passage.choices.push(
+        { text: "Vote against ratification", go: "Final Vote Against", effects: () => { state.lastFinalVoteAgainst = true; } },
+        { text: "Defy your leaning and support ratification with amendments", go: "Final Vote For", effects: () => { state.lastFinalVoteFor = true; } }
+      );
+    }
+  }
+
+  if (name === "Epilogue") {
+    let leaningText = "";
+    if (state.federalistScore > state.antiScore) {
+      leaningText = "You seemed more persuaded by <strong>Federalist</strong> concerns: the need for a stronger national government, the chaos under the Articles, the memory of Shays' Rebellion, and the importance of speaking with one voice in foreign affairs.";
+    } else if (state.antiScore > state.federalistScore) {
+      leaningText = "You seemed more persuaded by <strong>Anti-Federalist</strong> concerns: the fear of distant power, the lack of a written bill of rights, the danger of standing armies, and the belief that liberty must be clearly spelled out.";
+    } else {
+      leaningText = "Your choices show a rare balance: you found the Federalist and Anti-Federalist arguments almost equally compelling, reflecting genuine tension between strength and liberty.";
+    }
+
+    let influenceDesc = "";
+    if (state.influence <= 2) {
+      influenceDesc = "a relatively quiet delegate, shaping only a few minds.";
+    } else if (state.influence <= 4) {
+      influenceDesc = "a respected local leader whose speech and conversations shifted some votes.";
+    } else {
+      influenceDesc = "a key voice in the convention, amplifying arguments that history would remember.";
+    }
+
+    let pathText = "";
+    if (state.lastFinalVoteFor) {
+      pathText += "<p>By voting <strong>for</strong> ratification with amendments, you reinforced the historic outcome: a stronger national government, paired with growing pressure for a written bill of rights.</p>";
+    }
+    if (state.lastFinalVoteAgainst) {
+      pathText += "<p>By voting <strong>against</strong> ratification, you tested a fragile path: one that might have delayed union, increased risk of disunity, but also possibly forced an earlier, tighter bill of rights before any national frame took effect.</p>";
+    }
+
+    passages.Epilogue.text = `
+<p>The world tilts for a moment as the vote echoes in your ears. You feel the strange tension of the leap ease, but not release completely.</p>
+<p>You step outside the hall into the cold Boston air. Bells ring in the distance. Men argue in the street about what has just happened.</p>
+<p>You take a moment to sort through your own path.</p>
+<p><strong>Your leanings:</strong></p>
+<ul>
+<li>Federalist arguments score: <strong>${state.federalistScore}</strong></li>
+<li>Anti-Federalist arguments score: <strong>${state.antiScore}</strong></li>
+</ul>
+<p>${leaningText}</p>
+<p><strong>Your influence:</strong></p>
+<p>With an influence score of <strong>${state.influence}</strong>, you acted as ${influenceDesc}</p>
+<p><strong>Historical reality vs. your path:</strong></p>
+<p>In actual history:</p>
+<ul>
+<li>Massachusetts ratified the Constitution in 1788 by a close vote.</li>
+<li>The convention recommended a list of amendments.</li>
+<li>Those ideas helped shape the federal <strong>Bill of Rights</strong>, adopted a few years later.</li>
+</ul>
+${pathText}
+<p>Either way, you saw that <strong>both sides had legitimate fears and hopes</strong>:</p>
+<ul>
+<li>Federalists feared collapse, chaos, and foreign manipulation.</li>
+<li>Anti-Federalists feared distant power and the loss of local control and individual rights.</li>
+</ul>
+<p><em>In your own time, debates about security, liberty, local control, and national power still continue. The questions are old. Your answers are new.</em></p>
+<p>A familiar pressure builds behind your eyes. The world blurs.</p>
+<p>You feel another leap coming.</p>
+<p><strong>End of episode.</strong></p>
+<p class="meta">You can refresh the page to play again and explore different choices.</p>
+`;
+  }
+
+  let html = passage.text;
+  html += "<div>";
+  passage.choices.forEach((choice, idx) => {
+    html += `
+      <div class="choice">
+        <button onclick="choose('${choice.go.replace(/'/g,"\\'")}', ${idx})">${choice.text}</button>
+      </div>
+    `;
+  });
+  html += "</div>";
+  container.innerHTML = html;
+}
+
+function choose(next, idx) {
+  const passage = passages[currentPassage];
+  if (passage && passage.choices[idx] && passage.choices[idx].effects) {
+    passage.choices[idx].effects();
+  }
+  currentPassage = next;
+  renderPassage(currentPassage);
+}
+
+let currentPassage = "Timeleap";
+renderPassage(currentPassage);
+</script>
+</body>
+</html>
